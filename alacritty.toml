@@ -1,0 +1,89 @@
+general.live_config_reload = true
+general.working_directory = 'C:\Users\daksh'
+
+[window]
+dynamic_title = false
+title = "Alacritty"
+decorations = "Full"
+opacity = 0.85
+dynamic_padding = true
+padding = { x = 4, y = 0 }
+
+[cursor]
+style = { shape = "Underline", blinking = "On" }
+blink_interval = 500
+
+[window.dimensions]
+columns = 100
+lines = 30
+
+[scrolling]
+history = 1000
+multiplier = 3
+
+[terminal.shell]
+program = "pwsh.exe"
+args = ["-NoLogo"]
+
+[font]
+normal = { family = "JetBrainsMonoNL NF", style = "Regular" }
+bold = { family = "JetBrainsMonoNL NF", style = "Bold" }
+italic = { family = "JetBrainsMonoNL NF", style = "Italic" }
+bold_italic = { family = "JetBrainsMonoNL NF", style = "Bold Italic" }
+size = 12.0
+
+# coolnight
+
+[colors.primary]
+background = "#010C18"
+foreground = "#ECDEF4"
+
+[colors.cursor]
+text = "#010C18"
+cursor = "#38FF9D"
+
+[colors.vi_mode_cursor]
+text = "#010C18"
+cursor = "#38FF9D"
+
+[colors.selection]
+text = "#010C18"
+background = "#38FF9C"
+
+[colors.search.matches]
+foreground = "#010C18"
+background = "#FFF383"
+
+[colors.footer_bar]
+foreground = "#63686D"
+background = "#010C18"
+
+[colors.normal]
+black   = "#0B3B61"
+red     = "#FF3A3A"
+green   = "#52FFD0"
+yellow  = "#FFF383"
+blue    = "#1376F9"
+magenta = "#C792EA"
+cyan    = "#FF5ED4"
+white   = "#16FDA2"
+
+[colors.bright]
+black   = "#63686D"
+red     = "#FF54B0"
+green   = "#74FFD8"
+yellow  = "#FCF5AE"
+blue    = "#388EFF"
+magenta = "#AE81FF"
+cyan    = "#FF6AD7"
+white   = "#60FBBF"
+
+[colors.dim]
+black   = "#0B3B61"
+red     = "#FF3A3A"
+green   = "#52FFD0"
+yellow  = "#FFF383"
+blue    = "#1376F9"
+magenta = "#C792EA"
+cyan    = "#FF5ED4"
+white   = "#16FDA2"
