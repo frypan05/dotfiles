@@ -1,0 +1,95 @@
+$script:UserPath = $HOME
+$script:IsAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator
+)
+$script:LastHistoryId = -1
+$script:FirstPrompt = $true
+$script:PromptWatch = [Diagnostics.Stopwatch]::StartNew()
+
+function prompt {
+    $script:PromptWatch.Restart()
+    $showTiming = -not $script:FirstPrompt
+    $script:FirstPrompt = $false
+
+    # Time the command that just ran, not the time spent typing it. The old
+    # stopwatch measured the gap between prompts, so an empty Enter showed
+    # your typing speed and a short command looked slow.
+    $cmdMs = 0
+    $lastHistory = Get-History -Count 1
+    if ($null -ne $lastHistory -and $lastHistory.Id -ne $script:LastHistoryId) {
+        $script:LastHistoryId = $lastHistory.Id
+        if ($lastHistory.EndExecutionTime -gt $lastHistory.StartExecutionTime) {
+            $cmdMs = ($lastHistory.EndExecutionTime - $lastHistory.StartExecutionTime).TotalMilliseconds
+        }
+    }
+
+    $currentPath = $PWD.Path
+    if ($currentPath -eq $script:UserPath) {
+        $shortPath = "~"
+    } elseif ($currentPath.Length -eq 3 -and $currentPath[1] -eq ":") {
+        $shortPath = $currentPath
+    } else {
+        $shortPath = [IO.Path]::GetFileName($currentPath.TrimEnd("\"))
+    }
+
+    $script:PromptWatch.Stop()
+    $elapsedMs = [math]::Round($cmdMs + $script:PromptWatch.Elapsed.TotalMilliseconds)
+    $promptSymbol = if ($script:IsAdmin) { "#" } else { "$" }
+
+    Write-Host $shortPath -NoNewline
+    if ($showTiming -and $elapsedMs -ge 50) {
+        Write-Host (" [{0}ms]" -f $elapsedMs) -NoNewline
+    }
+    Write-Host (" {0}" -f $promptSymbol) -NoNewline
+    return " "
+}
+function zed {
+    Start-Process "C:\Users\daksh\AppData\Local\Programs\Zed\Zed.exe" -ArgumentList $args
+}
+Function Start-WslDocker {
+    wsl.exe docker @args
+}
+
+Function Start-WslDockerCompose {
+    wsl.exe docker-compose @args
+}
+Function Start-WslLazydocker {
+    wsl.exe  /home/daksh/.local/bin/lazydocker @args
+}
+
+Function Start-WslKubectl {
+    wsl.exe kubectl @args
+}
+
+Function Start-WslKind {
+    wsl.exe kind @args
+}
+
+
+Set-Alias -Name kubectl -Value Start-WslKubectl
+Set-Alias -Name kind -Value Start-WslKind
+
+Set-Alias -Name docker -Value Start-WslDocker
+
+Set-Alias -Name docker-compose -Value Start-WslDockerCompose
+Set-Alias -Name lazydocker -Value Start-WslLazydocker
+$ExecutionContext.InvokeCommand.CommandNotFoundAction = {
+    param($name, $eventArgs)
+    if (Test-Path -LiteralPath $name -PathType Container) {
+        $eventArgs.CommandScriptBlock = { Set-Location -LiteralPath $name }.GetNewClosure()
+        $eventArgs.StopSearch = $true
+    }
+}
+
+# Shows navigable menu of all options when hitting Tab
+Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
+
+# Autocompleteion for Arrow keys
+# Set-PSReadLineOption -HistorySearchCursorMovesToEnd
+# Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
+# Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
+
+# Set-PSReadLineOption -ShowToolTips
+# Set-PSReadLineOption -PredictionSource History
+# For native gitbash support in any editor: write gitbash to initiate a bash terminal
+Set-Alias -Name gitbash -Value "C:\Program Files\Git\bin\bash.exe"
